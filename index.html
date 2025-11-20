@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Wave Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        canvas {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            display: block;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .value-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.7);
+            transition: transform 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.7);
+            transition: transform 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button.secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            canvas {
+                height: 300px;
+            }
+
+            .controls {
+                padding: 20px;
+            }
+        }
+
+        /* Animation for wave color pulse */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div>
+            <h1>🌊 Interactive Wave Animation</h1>
+            <p class="subtitle">Real-time frequency and amplitude control</p>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="waveCanvas"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="control-header">
+                    <label for="frequency">Frequency</label>
+                    <span class="value-display" id="freqValue">2.0</span>
+                </div>
+                <input type="range" id="frequency" min="0.1" max="20" step="0.1" value="2">
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <label for="amplitude">Amplitude</label>
+                    <span class="value-display" id="ampValue">1.0</span>
+                </div>
+                <input type="range" id="amplitude" min="0.1" max="3" step="0.1" value="1">
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <label for="speed">Animation Speed</label>
+                    <span class="value-display" id="speedValue">1.0x</span>
+                </div>
+                <input type="range" id="speed" min="0" max="10" step="0.1" value="1">
+            </div>
+
+            <div class="button-group">
+                <button id="playPause">⏸️ Pause</button>
+                <button id="reset" class="secondary">🔄 Reset</button>
+                <button id="randomize" class="secondary">🎲 Randomize</button>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Wavelength</div>
+                    <div class="info-value" id="wavelength">--</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Period</div>
+                    <div class="info-value" id="period">--</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Phase</div>
+                    <div class="info-value" id="phase">0°</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Wave parameters
+        let frequency = 2.0;
+        let amplitude = 1.0;
+        let speed = 1.0;
+        let phase = 0;
+        let isPlaying = true;
+
+        // Controls
+        const freqSlider = document.getElementById('frequency');
+        const ampSlider = document.getElementById('amplitude');
+        const speedSlider = document.getElementById('speed');
+        const freqValue = document.getElementById('freqValue');
+        const ampValue = document.getElementById('ampValue');
+        const speedValue = document.getElementById('speedValue');
+        const playPauseBtn = document.getElementById('playPause');
+        const resetBtn = document.getElementById('reset');
+        const randomizeBtn = document.getElementById('randomize');
+
+        // Info displays
+        const wavelengthDisplay = document.getElementById('wavelength');
+        const periodDisplay = document.getElementById('period');
+        const phaseDisplay = document.getElementById('phase');
+
+        // Event listeners
+        freqSlider.addEventListener('input', (e) => {
+            frequency = parseFloat(e.target.value);
+            freqValue.textContent = frequency.toFixed(1);
+            updateInfo();
+        });
+
+        ampSlider.addEventListener('input', (e) => {
+            amplitude = parseFloat(e.target.value);
+            ampValue.textContent = amplitude.toFixed(1);
+            updateInfo();
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            speed = parseFloat(e.target.value);
+            speedValue.textContent = speed.toFixed(1) + 'x';
+        });
+
+        playPauseBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            playPauseBtn.textContent = isPlaying ? '⏸️ Pause' : '▶️ Play';
+        });
+
+        resetBtn.addEventListener('click', () => {
+            frequency = 2.0;
+            amplitude = 1.0;
+            speed = 1.0;
+            phase = 0;
+
+            freqSlider.value = frequency;
+            ampSlider.value = amplitude;
+            speedSlider.value = speed;
+
+            freqValue.textContent = frequency.toFixed(1);
+            ampValue.textContent = amplitude.toFixed(1);
+            speedValue.textContent = speed.toFixed(1) + 'x';
+
+            updateInfo();
+        });
+
+        randomizeBtn.addEventListener('click', () => {
+            frequency = Math.random() * 19.9 + 0.1;
+            amplitude = Math.random() * 2.9 + 0.1;
+
+            freqSlider.value = frequency;
+            ampSlider.value = amplitude;
+
+            freqValue.textContent = frequency.toFixed(1);
+            ampValue.textContent = amplitude.toFixed(1);
+
+            updateInfo();
+        });
+
+        // Update info displays
+        function updateInfo() {
+            const wavelength = (2 * Math.PI) / frequency;
+            const period = (2 * Math.PI) / frequency;
+
+            wavelengthDisplay.textContent = wavelength.toFixed(2);
+            periodDisplay.textContent = period.toFixed(2) + 's';
+        }
+
+        // Draw function
+        function draw() {
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw grid
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+
+            // Vertical grid lines
+            for (let x = 0; x <= width; x += width / 10) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+
+            // Horizontal grid lines
+            for (let y = 0; y <= height; y += height / 8) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Draw axes
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+
+            // X-axis
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(50, 0);
+            ctx.lineTo(50, height);
+            ctx.stroke();
+
+            // Draw wave
+            const centerY = height / 2;
+            const scale = (height / 2) * 0.8;
+            const waveScale = amplitude * scale;
+
+            // Create gradient for wave
+            const gradient = ctx.createLinearGradient(0, 0, width, 0);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(0.5, '#764ba2');
+            gradient.addColorStop(1, '#667eea');
+
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+
+            for (let x = 0; x < width; x += 1) {
+                const normalizedX = (x - 50) / (width - 100);
+                const waveX = normalizedX * 4 * Math.PI;
+                const y = centerY - Math.sin(frequency * waveX + phase) * waveScale;
+
+                if (x === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+
+            ctx.stroke();
+
+            // Draw wave fill
+            ctx.lineTo(width, centerY);
+            ctx.lineTo(0, centerY);
+            ctx.closePath();
+
+            const fillGradient = ctx.createLinearGradient(0, centerY - waveScale, 0, centerY + waveScale);
+            fillGradient.addColorStop(0, 'rgba(102, 126, 234, 0.2)');
+            fillGradient.addColorStop(1, 'rgba(118, 75, 162, 0.05)');
+            ctx.fillStyle = fillGradient;
+            ctx.fill();
+
+            // Draw axis labels
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.font = '14px "Segoe UI"';
+            ctx.fillText('y', 30, 20);
+            ctx.fillText('x', width - 30, centerY - 10);
+
+            // Update phase display
+            const phaseDegrees = ((phase % (2 * Math.PI)) * 180 / Math.PI).toFixed(0);
+            phaseDisplay.textContent = phaseDegrees + '°';
+        }
+
+        // Animation loop
+        function animate() {
+            draw();
+
+            if (isPlaying && speed > 0) {
+                phase += 0.02 * speed;
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize
+        updateInfo();
+        animate();
+    </script>
+</body>
+
+</html>
